@@ -65,6 +65,7 @@ async function refresh() {
     input.name = 'slot';
     input.value = slot;
     const own = reservation?.slot === slot;
+    label.classList.toggle('own-slot', own);
     const taken = unavailable.has(slot) || own;
     input.disabled = taken || busy || Boolean(reservation);
     input.checked = !input.disabled && slot === selected;

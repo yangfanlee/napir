@@ -5,6 +5,7 @@ header { padding-bottom: 18px; border-bottom: 2px solid #218782; margin-bottom: 
 h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -.03em; }
 p { margin: .5rem 0 1rem; }
 label[for=name], legend { font-weight: 700; }
+legend { font-size: 1.25rem; }
 #name { display: block; width: min(100%, 360px); padding: .65rem; margin: .35rem 0 1.35rem; border: 1px solid #8497a8; border-radius: .45rem; font: inherit; }
 fieldset { padding: 0; border: 0; margin: 0 0 1.5rem; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; }
@@ -14,7 +15,7 @@ h2 { font-size: 1.12rem; margin: 0 0 .65rem; }
 .slot-status { grid-column: 2; font-size: .875rem; font-weight: 700; }
 .slot-status.open { color: #076760; }
 .slot-status.taken { color: #536677; }
-.slot-status.own { color: #234d8d; }
+.own-slot .slot-status, .own-slot .slot-name, #reservation h2 { color: #a32020; }
 .slot-name { grid-column: 2; overflow-wrap: anywhere; color: #14263a; }
 #entry { padding: 1rem; background: white; border-radius: .7rem; border: 1px solid #c4d2dd; }
 input[type=radio] { accent-color: #076760; }
