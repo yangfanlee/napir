@@ -3,22 +3,14 @@ import { createHash, randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-
-const days = ['2026-12-14', '2026-12-15', '2026-12-17', '2026-12-18'];
-const starts = ['10:00', '10:30', '11:00', '11:30', '13:00', '13:30'];
-const slots = days.flatMap(day => starts.map(start => day + 'T' + start));
-const allowed = new Set(slots);
+import { allowed, schema, slots } from './schedule.mjs';
 const dbPath = resolve(process.env.BOOKING_DB || 'data/bookings.sqlite');
 mkdirSync(dirname(dbPath), { recursive: true });
 const db = new DatabaseSync(dbPath);
 db.exec(`
   PRAGMA journal_mode = WAL;
   PRAGMA busy_timeout = 5000;
-  CREATE TABLE IF NOT EXISTS booking (
-    slot TEXT PRIMARY KEY,
-    name_key TEXT NOT NULL UNIQUE,
-    token_hash TEXT NOT NULL UNIQUE
-  ) STRICT;
+  ${schema};
 `);
 const booked = db.prepare('SELECT slot FROM booking');
 const reserve = db.prepare('INSERT OR IGNORE INTO booking VALUES (?, ?, ?)');

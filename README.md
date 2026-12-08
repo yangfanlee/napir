@@ -6,7 +6,19 @@
 
 Node.js 24以上で、リポジトリのルートから `npm start` を実行します。既定のポートは `3000` です。依存パッケージのインストールは不要です。
 
-共有するには、Node.jsを実行できるホストに配置し、HTTPSのURLを参加者に案内してください。GitHubへのpushだけでは予約サイトは稼働しません。GitHub Pagesは予約APIを実行できません。
+## Cloudflare Workersへの公開
+
+Cloudflareダッシュボードの **Workers & Pages → Create application → Import a repository** から、GitHubの `yangfanlee/napir` を選択します。Production branchは `main`、ルートはリポジトリ直下とし、Build commandは空欄、Deploy commandは `npx wrangler@4 deploy` にします。
+
+Wranglerが `BOOKINGS` のD1データベースを初回デプロイ時に作成します。最初のAPIアクセスでテーブルが作成されます。Workers Buildsに指定したAPIトークンでD1リソースを作成できない場合は、Cloudflareのビルド設定でD1の編集権限を確認してください。
+
+CLIから公開する場合は、リポジトリ直下で `npx wrangler@4 login`、続けて `npx wrangler@4 deploy` を実行します。CLIが既存設定に書き戻すD1 IDは、今後も同じ公開DBを使うために保持してください。Node.js版で既に予約を受け付けている場合は、公開前に予約データの移行が必要です。
+
+公開後は、デプロイに表示されるHTTPS URLを開き、空き枠が表示されることを確認してから参加者に共有してください。
+
+## Node.jsホストへの公開
+
+Node.jsを実行できるホストに配置し、HTTPSのURLを参加者に案内してください。GitHubへのpushだけでは予約サイトは稼働しません。GitHub Pagesは予約APIを実行できません。
 
 サーバーは単一インスタンスで稼働させ、SQLiteファイルを永続ディスクに保存してください。既定は `data/bookings.sqlite` で、環境変数 `BOOKING_DB` と `PORT` で変更できます。
 
