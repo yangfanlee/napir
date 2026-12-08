@@ -7,6 +7,7 @@ const weekdays = { 14: '月', 15: '火', 17: '木', 18: '金' };
 let reservation;
 try { reservation = JSON.parse(localStorage.getItem(storageKey)); } catch { reservation = null; }
 let busy = false;
+let refreshId = 0;
 
 const messages = {
   slot_taken: 'この時間枠は予約済みです。別の時間枠を選択してください。',
@@ -27,7 +28,8 @@ function dateLabel(slot) {
 }
 
 function sync() {
-  form.hidden = Boolean(reservation);
+  el('entry').hidden = busy || Boolean(reservation) || !selection.querySelector(':checked');
+  el('name').disabled = el('entry').hidden;
   el('reservation').hidden = !reservation;
   el('reserved-time').textContent = reservation ? dateLabel(reservation.slot) + ' ' + timeLabel(reservation.slot) : '';
   el('submit').disabled = busy || !selection.querySelector(':checked');
@@ -35,9 +37,11 @@ function sync() {
 }
 
 async function refresh() {
+  const id = ++refreshId;
   const response = await fetch('/api/slots', { cache: 'no-store' });
   if (!response.ok) throw Error('server');
   const { slots, booked } = await response.json();
+  if (id !== refreshId) return;
   const unavailable = new Set(booked);
   const selected = selection.querySelector(':checked')?.value;
   const focused = document.activeElement?.value;
@@ -59,9 +63,16 @@ async function refresh() {
     input.type = 'radio';
     input.name = 'slot';
     input.value = slot;
-    input.disabled = unavailable.has(slot);
+    const own = reservation?.slot === slot;
+    const taken = unavailable.has(slot) || own;
+    input.disabled = taken || busy || Boolean(reservation);
     input.checked = !input.disabled && slot === selected;
-    label.append(input, timeLabel(slot) + (input.disabled ? '　予約済み' : ''));
+    const time = document.createElement('span');
+    time.textContent = timeLabel(slot);
+    const badge = document.createElement('span');
+    badge.className = 'slot-status ' + (own ? 'own' : taken ? 'taken' : 'open');
+    badge.textContent = own ? 'あなたの予約' : taken ? '予約済み' : '空き';
+    label.append(input, time, badge);
     card.append(label);
     if (restoreFocus && focused === slot) input.focus();
   }
@@ -79,8 +90,13 @@ async function post(path, data) {
 
 async function action(work) {
   busy = true;
+  refreshId++;
   sync();
-  try { await work(); }
+  try {
+    await work();
+    form.reset();
+    el('page-title').focus();
+  }
   catch (error) { status.textContent = messages[error.message] || '処理できませんでした。時間をおいて再度お試しください。'; }
   finally {
     busy = false;
@@ -115,4 +131,4 @@ sync();
 refresh().then(() => { status.textContent = ''; }).catch(() => {
   status.textContent = '空き状況を取得できませんでした。ページを再読み込みしてください。';
 });
-setInterval(() => { if (!busy && !reservation) refresh().catch(() => {}); }, 15000);
+setInterval(() => { if (!busy) refresh().catch(() => {}); }, 15000);

@@ -10,21 +10,23 @@
 <body>
   <main>
     <header>
-      <h1>時間枠の予約</h1>
+      <h1 id="page-title" tabindex="-1">時間枠の予約</h1>
       <p>2026年12月14日・15日・17日・18日 · 日本時間</p>
     </header>
     <form id="booking">
-      <label for="name">お名前</label>
-      <input id="name" name="name" required maxlength="80" autocomplete="name">
       <fieldset>
-        <legend>ご希望の時間枠</legend>
+        <legend>時間枠の空き状況</legend>
         <p>お一人につき1枠、各枠30分です。</p>
         <div id="slots" class="grid"></div>
       </fieldset>
-      <button id="submit" type="submit" disabled>選択した時間枠を予約</button>
+      <div id="entry" hidden>
+        <label for="name">お名前</label>
+        <input id="name" name="name" required maxlength="80" autocomplete="name">
+        <button id="submit" type="submit" disabled>選択した時間枠を予約</button>
+      </div>
     </form>
     <section id="reservation" hidden>
-      <h2>予約内容</h2>
+      <h2>あなたの予約</h2>
       <p id="reserved-time"></p>
       <button id="cancel" type="button">予約を取り消す</button>
     </section>

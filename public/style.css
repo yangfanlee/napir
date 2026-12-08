@@ -10,7 +10,12 @@ fieldset { padding: 0; border: 0; margin: 0 0 1.5rem; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; }
 .grid section, #reservation { background: white; padding: 14px; border-radius: .7rem; border: 1px solid #c4d2dd; }
 h2 { font-size: 1.12rem; margin: 0 0 .65rem; }
-.grid label { display: flex; align-items: center; gap: .45rem; padding: .42rem .14rem; cursor: pointer; border-top: 1px solid #e3ebef; }
+.grid label { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .2rem .45rem; padding: .42rem .14rem; cursor: pointer; border-top: 1px solid #e3ebef; }
+.slot-status { grid-column: 2; font-size: .875rem; font-weight: 700; }
+.slot-status.open { color: #076760; }
+.slot-status.taken { color: #536677; }
+.slot-status.own { color: #234d8d; }
+#entry { padding: 1rem; background: white; border-radius: .7rem; border: 1px solid #c4d2dd; }
 input[type=radio] { accent-color: #076760; }
 .grid label:has(:disabled) { color: #577080; cursor: default; }
 button { font: inherit; font-weight: 700; color: white; background: #076760; border: 0; border-radius: .45rem; padding: .65rem 1rem; cursor: pointer; }
