@@ -15,6 +15,7 @@ h2 { font-size: 1.12rem; margin: 0 0 .65rem; }
 .slot-status.open { color: #076760; }
 .slot-status.taken { color: #536677; }
 .slot-status.own { color: #234d8d; }
+.slot-name { grid-column: 2; overflow-wrap: anywhere; color: #14263a; }
 #entry { padding: 1rem; background: white; border-radius: .7rem; border: 1px solid #c4d2dd; }
 input[type=radio] { accent-color: #076760; }
 .grid label:has(:disabled) { color: #577080; cursor: default; }

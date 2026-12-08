@@ -40,9 +40,10 @@ async function refresh() {
   const id = ++refreshId;
   const response = await fetch('/api/slots', { cache: 'no-store' });
   if (!response.ok) throw Error('server');
-  const { slots, booked } = await response.json();
+  const { slots, booked, bookings = [] } = await response.json();
   if (id !== refreshId) return;
   const unavailable = new Set(booked);
+  const names = new Map(bookings.map(({ slot, name }) => [slot, name]));
   const selected = selection.querySelector(':checked')?.value;
   const focused = document.activeElement?.value;
   const restoreFocus = selection.contains(document.activeElement);
@@ -73,6 +74,12 @@ async function refresh() {
     badge.className = 'slot-status ' + (own ? 'own' : taken ? 'taken' : 'open');
     badge.textContent = own ? 'あなたの予約' : taken ? '予約済み' : '空き';
     label.append(input, time, badge);
+    if (names.has(slot)) {
+      const name = document.createElement('span');
+      name.className = 'slot-name';
+      name.textContent = names.get(slot);
+      label.append(name);
+    }
     card.append(label);
     if (restoreFocus && focused === slot) input.focus();
   }
@@ -112,7 +119,7 @@ form.addEventListener('submit', event => {
   if (busy || !slot) return;
   action(async () => {
     reservation = await post('book', { name, slot });
-    status.textContent = '予約が完了しました。取り消す場合は同じブラウザーでこのページを開いてください。';
+    status.textContent = '予約が完了しました。取り消す場合は同じブラウザーでこのページを開いてください。取消できない場合は、管理者に連絡ください。';
     try { localStorage.setItem(storageKey, JSON.stringify(reservation)); }
     catch { status.textContent = '予約が完了しました。このブラウザーでは予約情報を保存できないため、取り消すまでこのページを開いたままにしてください。'; }
   });

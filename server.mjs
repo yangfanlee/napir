@@ -3,7 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { allowed, schema, slots } from './schedule.mjs';
+import { addDisplayName, allowed, columns, insertBooking, listBookings, schema, slots } from './schedule.mjs';
 const dbPath = resolve(process.env.BOOKING_DB || 'data/bookings.sqlite');
 mkdirSync(dirname(dbPath), { recursive: true });
 const db = new DatabaseSync(dbPath);
@@ -12,8 +12,9 @@ db.exec(`
   PRAGMA busy_timeout = 5000;
   ${schema};
 `);
-const booked = db.prepare('SELECT slot FROM booking');
-const reserve = db.prepare('INSERT OR IGNORE INTO booking VALUES (?, ?, ?)');
+if (!db.prepare(columns).all().some(column => column.name === 'display_name')) db.exec(addDisplayName);
+const booked = db.prepare(listBookings);
+const reserve = db.prepare(insertBooking);
 const cancel = db.prepare('DELETE FROM booking WHERE slot = ? AND token_hash = ?');
 const nameExists = db.prepare('SELECT 1 FROM booking WHERE name_key = ?');
 const slotExists = db.prepare('SELECT 1 FROM booking WHERE slot = ?');
@@ -50,7 +51,8 @@ export const server = createServer(async (req, res) => {
       return;
     }
     if (req.method === 'GET' && path === '/api/slots') {
-      return json(res, 200, { slots, booked: booked.all().map(row => row.slot) });
+      const bookings = booked.all();
+      return json(res, 200, { slots, booked: bookings.map(row => row.slot), bookings });
     }
     if (req.method !== 'POST' || !['/api/book', '/api/cancel'].includes(path)) {
       return json(res, 404, { error: 'not_found' });
@@ -69,13 +71,13 @@ export const server = createServer(async (req, res) => {
         ? json(res, 200, { ok: true })
         : json(res, 403, { error: 'invalid_token' });
     }
-    const name = typeof data.name === 'string' ? data.name.normalize('NFKC').trim() : '';
+    const name = typeof data.name === 'string' ? data.name.trim() : '';
     if (!name || name.length > 80 || /[\u0000-\u001f\u007f]/.test(name)) {
       return json(res, 400, { error: 'invalid_name' });
     }
-    const nameKey = name.replace(/\s+/g, '').toLowerCase();
+    const nameKey = name.normalize('NFKC').replace(/\s+/g, '').toLowerCase();
     const token = randomBytes(32).toString('hex');
-    if (!reserve.run(data.slot, nameKey, hash(token)).changes) {
+    if (!reserve.run(data.slot, nameKey, hash(token), name).changes) {
       return json(res, 409, { error: nameExists.get(nameKey) ? 'name_taken' : 'slot_taken' });
     }
     return json(res, 201, { slot: data.slot, token });
