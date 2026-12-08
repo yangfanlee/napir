@@ -73,14 +73,10 @@ async function refresh() {
     time.textContent = timeLabel(slot);
     const badge = document.createElement('span');
     badge.className = 'slot-status ' + (own ? 'own' : taken ? 'taken' : 'open');
-    badge.textContent = own ? 'あなたの予約' : taken ? '予約済み' : '空き';
+    const statusLabel = own ? 'あなたの予約' : taken ? '予約済み' : '空き';
+    badge.textContent = names.has(slot) ? statusLabel + '(' + names.get(slot) + ')' : statusLabel;
+    if (names.has(slot)) badge.title = badge.textContent;
     label.append(input, time, badge);
-    if (names.has(slot)) {
-      const name = document.createElement('span');
-      name.className = 'slot-name';
-      name.textContent = names.get(slot);
-      label.append(name);
-    }
     card.append(label);
     if (restoreFocus && focused === slot) input.focus();
   }
